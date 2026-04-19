@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Taboi Security PRO</title>
+
+<style>
+
+body{
+background:#0b0f1a;
+font-family:Arial;
+color:white;
+text-align:center;
+}
+
+header{
+background:#101726;
+padding:20px;
+font-size:28px;
+color:#00ffd5;
+box-shadow:0 0 15px #00ffd5;
+}
+
+.container{
+margin-top:40px;
+}
+
+.scan-box{
+background:#151d33;
+padding:30px;
+border-radius:12px;
+width:400px;
+margin:auto;
+box-shadow:0 0 20px #000;
+}
+
+button{
+background:#00ffd5;
+border:none;
+padding:12px 25px;
+margin-top:15px;
+font-size:16px;
+border-radius:6px;
+cursor:pointer;
+}
+
+button:hover{
+background:#00c7a7;
+}
+
+.progress{
+width:100%;
+height:12px;
+background:#222;
+margin-top:20px;
+border-radius:10px;
+overflow:hidden;
+}
+
+.bar{
+height:100%;
+width:0%;
+background:#00ffd5;
+transition:0.3s;
+}
+
+.result{
+margin-top:20px;
+font-size:18px;
+}
+
+.log{
+margin-top:20px;
+background:#0f1424;
+padding:15px;
+height:150px;
+overflow:auto;
+border-radius:8px;
+text-align:left;
+font-size:14px;
+}
+
+.safe{
+color:#00ff88;
+}
+
+.danger{
+color:red;
+}
+
+.warning{
+color:orange;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+🛡️ Taboi Security PRO
+</header>
+
+<div class="container">
+
+<div class="scan-box">
+
+<input type="file" id="file">
+
+<br>
+
+<button onclick="scan()">Iniciar Escaneamento</button>
+
+<div class="progress">
+<div class="bar" id="bar"></div>
+</div>
+
+<div class="result" id="result"></div>
+
+<div class="log" id="log"></div>
+
+</div>
+
+</div>
+
+<script>
+
+const dangerousExtensions = [
+".exe",".bat",".cmd",".scr",".js",".vbs",".msi",".dll",".jar"
+];
+
+const malwareWords = [
+"virus","trojan","hack","keylogger","ransom","malware","spy"
+];
+
+function log(text){
+document.getElementById("log").innerHTML += text + "<br>";
+}
+
+function scan(){
+
+const file = document.getElementById("file").files[0];
+const result = document.getElementById("result");
+const bar = document.getElementById("bar");
+
+document.getElementById("log").innerHTML="";
+
+if(!file){
+result.innerHTML="⚠️ selecione um arquivo";
+return;
+}
+
+let progress=0;
+
+result.innerHTML="🔍 escaneando...";
+
+log("Arquivo: "+file.name);
+log("Tamanho: "+file.size+" bytes");
+
+const interval=setInterval(()=>{
+
+progress+=5;
+
+bar.style.width=progress+"%";
+
+if(progress>=100){
+
+clearInterval(interval);
+
+analyze(file);
+
+}
+
+},80);
+
+}
+
+function analyze(file){
+
+let risk=0;
+
+const name=file.name.toLowerCase();
+
+const result = document.getElementById("result");
+
+dangerousExtensions.forEach(ext=>{
+if(name.endsWith(ext)){
+risk+=40;
+log("<span class='warning'>Extensão perigosa detectada: "+ext+"</span>");
+}
+});
+
+malwareWords.forEach(word=>{
+if(name.includes(word)){
+risk+=30;
+log("<span class='danger'>Palavra suspeita: "+word+"</span>");
+}
+});
+
+if(file.size>50000000){
+risk+=10;
+log("<span class='warning'>Arquivo muito grande</span>");
+}
+
+if(risk>=60){
+
+result.innerHTML="<span class='danger'>❌ AMEAÇA DETECTADA</span>";
+
+}else if(risk>=30){
+
+result.innerHTML="<span class='warning'>⚠️ Arquivo suspeito</span>";
+
+}else{
+
+result.innerHTML="<span class='safe'>✅ Arquivo seguro</span>";
+
+}
+
+log("Nível de risco: "+risk+"%");
+
+}
+
+</script>
+
+</body>
+</html>
